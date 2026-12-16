@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="EnHighlighter"><meta name="theme-color" content="#245b49"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-128.png"><link rel="icon" type="image/png" href="assets/icon-128.png"><title data-i18n="libTitle">英語のノート · EnHighlighter</title><link rel="stylesheet" href="ui.css"><style>body{padding-bottom:env(safe-area-inset-bottom,0px)}@media(max-width:650px){.notebook{padding-top:max(14px,env(safe-area-inset-top,14px))}}.web-footer-actions{margin-top:12px}#web-clear-data{font-size:12px;padding:6px 11px}</style></head>
+<body>
+  <main class="shell notebook">
+    <header class="header"><a class="brand" href="./"><img class="brand-icon" src="assets/icon-128.png" width="37" height="37" alt=""> EnHighlighter</a>
+      <section class="toolbar" aria-label="単語帳の操作" data-i18n-aria-label="libToolbarAria">
+      <div class="notebook-toggle" role="group" aria-label="ノートの切り替え" data-i18n-aria-label="libNotebookToggleAria"><button id="tab-entries" aria-pressed="true" data-i18n="libTabEntries">登録した英語</button><button id="tab-favorites" aria-pressed="false" data-i18n="libTabFavorites">お気に入りの文</button></div>
+      <div class="search-box" id="search-box">
+        <div class="search-input-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <label class="search"><span class="sr-only" data-i18n="libSearchNotebook">ノートを検索</span><input id="search" type="search" placeholder="登録した英語を検索…" data-i18n-placeholder="libSearchEntriesPlaceholder"></label>
+        </div>
+        <div class="search-options">
+          <label class="search-scope"><span class="sr-only" data-i18n="libSearchScopeLabel">検索対象</span><select id="search-scope" aria-label="検索対象" data-i18n-aria-label="libSearchScopeLabel"><option value="term" selected data-i18n="libSearchTermOnly">登録語のみ</option><option value="all" data-i18n="libSearchScopeAll">文脈・メモも含む</option></select></label>
+          <label class="search-match"><span class="sr-only" data-i18n="libSearchMatchLabel">一致方法</span><select id="search-match" aria-label="一致方法" data-i18n-aria-label="libSearchMatchLabel" title="単語の語頭一致・部分一致・単語の語尾一致を切り替えます" data-i18n-title="libSearchMatchTitle"><option value="prefix" data-i18n="libSearchMatchPrefix">語頭一致</option><option value="contains" selected data-i18n="libSearchMatchContains">部分一致</option><option value="suffix" data-i18n="libSearchMatchSuffix">語尾一致</option></select></label>
+          <label class="search-inflections" title="英単語・フレーズの活用形と英米の綴り違いも検索します" data-i18n-title="libSearchInflectionsTitle"><input id="search-inflections" type="checkbox"><span class="search-toggle-pill" data-i18n="libSearchInflectionsToggle">活用形</span></label>
+        </div>
+      </div>
+      <button id="add" class="primary" data-i18n="libAddEnglish">＋ 英語を追加</button><button id="reading-copy" title="現在の表示条件で閲覧用HTMLを保存" data-i18n-title="libReadingCopyTitle" data-i18n="libReadingCopy">閲覧用HTML</button>
+      <input id="import-file" type="file" accept=".json,application/json" hidden>
+      </section>
+    <nav class="notebook-tabs" aria-label="データと設定の操作" data-i18n-aria-label="libNavAria"><button id="undo" disabled data-i18n="libUndoRemove">削除を取り消す</button><button id="clear-removed" title="削除履歴をすべて削除します。この操作は取り消せません。現在の登録語・お気に入りは残ります。" disabled data-i18n-title="libClearRemovedTitle" data-i18n="libClearRemoved">削除履歴を完全削除</button><button id="export" data-i18n="libBackup">バックアップ</button><button id="import" data-i18n="libImport">読み込み</button><button id="settings" title="読書・ハイライトの設定" data-i18n-title="libSettingsButtonTitle"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 3-.6 2.4-2 .9L4.2 6 2.7 8.6l1.6 1.8v2.3l-1.6 1.8L4.2 17l2.2-.3 2 .9L9 20h3l.6-2.4 2-.9 2.2.3 1.5-2.5-1.6-1.8v-2.3l1.6-1.8L16.8 6l-2.2.3-2-.9L12 3Z" transform="translate(1.5 .5)"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n="libSettingsButton">設定</span></button></nav>
+    </header>
+    <h1 class="sr-only" data-i18n="libNotebookHeading">英語のノート</h1>
+    <section class="notebook-controls" aria-label="ノートの絞り込みと表示" data-i18n-aria-label="libControlsAria">
+      <div class="filter-grid">
+        <div class="filter-sort"><span class="sort-label" data-i18n="libFilterSort">並び順</span><div class="sort-controls"><select id="sort" aria-label="並び順" data-i18n-aria-label="libFilterSort"><option value="created-desc" data-i18n="libSortNewest">登録日：新しい順</option><option value="created-asc" data-i18n="libSortOldest">登録日：古い順</option><option value="alpha-asc" data-i18n="libSortAlphaAsc">英語：A → Z</option><option value="alpha-desc" data-i18n="libSortAlphaDesc">英語：Z → A</option><option value="random" data-i18n="libSortRandom">ランダム</option><option value="generality-asc" data-i18n="libSortGeneralityCommon">一般度：一般的な順</option><option value="generality-desc" data-i18n="libSortGeneralityRare">一般度：珍しい順</option></select><button id="shuffle" class="primary" hidden title="もう一度シャッフル" data-i18n-title="libShuffle" aria-label="もう一度シャッフル" data-i18n-aria-label="libShuffle"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7.5h4.5l6.5 9H21"/><path d="M17.6 13.2 21 16.5l-3.4 3.3"/><path d="M3 16.5h4.5l6.5-9H21"/><path d="M17.6 4.2 21 7.5l-3.4 3.3"/></svg></button></div></div>
+        <div class="filter-site multi-filter" id="filter-site" data-filter-key="site"><span class="filter-caption" data-i18n="libFilterSite">保存元サイト</span><button type="button" class="multi-filter-button" popovertarget="filter-site-options" aria-expanded="false" aria-controls="filter-site-options"></button><div id="filter-site-options" class="multi-filter-panel" popover="auto" role="group"></div></div>
+        <label class="filter-type"><span data-i18n="libFilterType">種類</span><select id="filter-type"><option value="all" data-i18n="libTypeAll">単語とフレーズ</option><option value="word" data-i18n="libTypeWord">単語のみ</option><option value="phrase" data-i18n="libTypePhrase">フレーズのみ（2語以上）</option></select></label>
+        <label class="filter-status"><span data-i18n="libFilterStatus">学習状態</span><select id="filter-status"><option value="all" data-i18n="libStatusAll">すべて</option><option value="learning" data-i18n="libStatusLearning">学習中</option><option value="learned" data-i18n="libStatusLearned">学習済み</option></select></label>
+        <div class="filter-tag multi-filter" id="filter-tag" data-filter-key="tag"><span class="filter-caption" data-i18n="libFilterTag">タグ</span><button type="button" class="multi-filter-button" popovertarget="filter-tag-options" aria-expanded="false" aria-controls="filter-tag-options"></button><div id="filter-tag-options" class="multi-filter-panel" popover="auto" role="group"></div></div>
+        <div class="filter-pos multi-filter" id="filter-pos" data-filter-key="pos"><span class="filter-caption" data-i18n="libFilterPos">品詞</span><button type="button" class="multi-filter-button" popovertarget="filter-pos-options" aria-expanded="false" aria-controls="filter-pos-options"></button><div id="filter-pos-options" class="multi-filter-panel" popover="auto" role="group"></div></div><div class="filter-generality multi-filter" id="filter-generality" data-filter-key="generality"><span class="filter-caption" data-i18n="libFilterGenerality">一般度</span><button type="button" class="multi-filter-button" popovertarget="filter-generality-options" aria-expanded="false" aria-controls="filter-generality-options"></button><div id="filter-generality-options" class="multi-filter-panel" popover="auto" role="group"></div></div><label class="filter-date"><span data-i18n="libFilterDateFrom">登録日：開始</span><input id="date-from" type="date"></label>
+        <label class="filter-date"><span data-i18n="libFilterDateTo">登録日：終了</span><input id="date-to" type="date"></label>
+      </div>
+      <div class="filter-secondary">
+      <details id="generality-stats"><summary data-i18n="libGeneralityBreakdown">一般度の内訳</summary><p class="help" data-i18n="libGeneralityHelp">現在の検索・絞り込み条件に一致した登録語を集計しています。数値が小さいほど一般的な語の目安です。実際の出現回数・難易度ではありません。フレーズ・ハイフン語は「対象外」に含めます。</p><div id="generality-counts"></div></details>
+      <div class="view-controls"><label class="check" title="全体の文脈表示です。カードにカーソルを合わせると、文脈の左に出るアイコンで各カードの表示と範囲を切り替えられます。" data-i18n-title="libShowContextTitle"><input id="show-context" type="checkbox" checked><span data-i18n="libShowContext">文脈を表示</span></label><label class="context-control" title="カードごとに変えていない場合の初期値です。変更すると全カードがこの範囲に戻ります。" data-i18n-title="libContextModeTitle"><span data-i18n="libContextMode">文脈の範囲</span><select id="context-mode"><option value="surrounding" data-i18n="libContextSurrounding">前後の文も表示</option><option value="sentence" data-i18n="libContextSentence">該当文のみ</option></select></label><label class="columns-control"><span data-i18n="libColumns">表示列数</span><select id="view-columns"><option value="1" data-i18n="libColumns1">1列</option><option value="2" selected data-i18n="libColumns2">2列</option><option value="3" data-i18n="libColumns3">3列</option></select></label><button id="reset-filters" data-i18n="libResetFilters">絞り込みを解除</button></div>
+      </div><p id="filter-error" class="error" role="alert"></p>
+    </section>
+    <div class="list-heading">
+      <details id="bulk-panel" class="bulk-panel"><summary><span data-i18n="libBulkSummary">一括操作 ·</span> <span id="selection-count" aria-live="polite" data-i18n="libSelectedCountZero">0件選択</span></summary><section class="bulk-actions" aria-label="一括操作" data-i18n-aria-label="libBulkActions">
+        <button id="select-all" data-i18n="libSelectAllMatches">条件一致をすべて選択</button><button id="clear-selection" disabled data-i18n="libClearSelection">選択を解除</button>
+        <label class="sr-only" for="bulk-tag" data-i18n="libBulkTagLabel">一括操作のタグ</label><input id="bulk-tag" list="bulk-tag-options" maxlength="50" placeholder="既存タグを選択・新しいタグを入力" data-i18n-placeholder="libBulkTagPlaceholder"><datalist id="bulk-tag-options"></datalist>
+        <button id="bulk-tag-add" disabled data-i18n="libBulkTagAdd">タグを追加</button><button id="bulk-tag-remove" disabled data-i18n="libBulkTagRemove">タグを外す</button>
+        <button id="bulk-learned" disabled data-i18n="libBulkMarkLearned">学習済みにする</button><button id="bulk-learning" disabled data-i18n="libBulkMarkLearning">学習中に戻す</button><button id="bulk-remove" class="danger" title="直近100件まで取り消せます" disabled data-i18n-title="libBulkRemoveTitle" data-i18n="libBulkRemove">まとめて削除</button>
+      </section></details>
+      <div class="list-counts muted"><span id="count">0</span><span id="results"></span></div>
+    </div>
+    <div id="status" role="status" class="status" aria-live="polite"></div>
+    <section id="focused-entry" class="focused-entry" hidden><div id="focused-entry-body"></div></section>
+    <section id="entries" class="entries" aria-label="登録した英語" data-i18n-aria-label="libEntriesRegion"></section>
+    <button id="more" class="more" hidden data-i18n="libShowMore">さらに表示</button>
+    <footer><a href="licenses.html" data-i18n="libDataLicenses">使用データとライセンス</a> · <a href="privacy.html" data-i18n="popupPrivacyLink">データの保存とプライバシー</a><br><span data-i18n="libFooterTip1">英語を選択して登録アイコンを押すか、右クリックから登録。ハイライトの鉛筆でタグ・メモを編集、✓で学習済みにできます。</span><br><span data-i18n="libFooterTip2">削除・統合の履歴は直近100件まで保持します。</span><br><span data-i18n="libFooterTip3">学習済みの表現を再登録すると、文脈を追加して学習中に戻します。</span><br><span data-i18n="libFooterTip4">お気に入りの文は選択後の右クリック、または使用例の「文をお気に入りに保存」から保存できます。</span><br><span data-i18n="libFooterTip5">文脈は最大1,600文字、使用例のメモは1,000文字、使用例は1表現あたり最新100件を保存します。</span><div class="web-footer-actions"><button id="web-clear-data" type="button" class="danger">この端末のデータをすべて消去</button></div></footer>
+  </main>
+  <dialog id="tag-picker" aria-labelledby="tag-picker-title">
+    <div class="dialog-header"><h2 id="tag-picker-title" data-i18n="libTagPickerTitle">タグを選択</h2><button type="button" class="icon" id="close-tag-picker" aria-label="閉じる" data-i18n-aria-label="libClose">×</button></div>
+    <p id="tag-target" class="tag-target"></p><p class="help" data-i18n="libTagPickerHelp">チェックを切り替えるとすぐに保存します。</p>
+    <label><span data-i18n="libTagSearchLabel">既存タグを探す</span><input id="tag-search" type="search" placeholder="タグ名で絞り込み…" data-i18n-placeholder="libTagSearchPlaceholder"></label>
+    <div id="tag-choices" class="tag-choices"></div>
+    <form id="quick-tag-form"><label><span data-i18n="libNewTagLabel">新しいタグ</span><input id="quick-tag-name" maxlength="1600" required placeholder="新しく作る場合はこちら" data-i18n-placeholder="libNewTagPlaceholder"></label><button type="submit" id="quick-tag-submit" data-i18n="libAddButton">追加</button></form>
+    <p class="help" data-i18n="libTagsHelp">カンマ（, または 、）で区切って複数指定できます。1つ50文字以内・30個まで。</p>
+    <p id="tag-error" class="error" role="alert"></p>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="edit-form">
+      <div class="dialog-header"><h2 id="editor-title" data-i18n="libEditorAddTitle">英語を追加</h2><button type="button" class="icon" id="close-editor" aria-label="閉じる" data-i18n-aria-label="libClose">×</button></div>
+      <div class="editor-scroll">
+        <label><span data-i18n="libEntryTextLabel">登録する英語</span><input id="entry-text" required maxlength="200" placeholder="例：make a decision" data-i18n-placeholder="libEntryTextPlaceholder"></label>
+        <label><span data-i18n="libTagsOptional">タグ（任意）</span><input id="entry-tags" maxlength="1600" placeholder="例：仕事, 覚えたい" data-i18n-placeholder="libEntryTagsPlaceholder"><span class="help" data-i18n="libTagsHelp">カンマ（, または 、）で区切って複数指定できます。1つ50文字以内・30個まで。</span></label>
+        <label><span data-i18n="libMeaningNoteOptional">意味・メモ（任意）</span><textarea id="entry-note" rows="3" maxlength="2000" placeholder="自分の言葉で意味や使い方を残す" data-i18n-placeholder="libEntryNotePlaceholder"></textarea></label>
+        <section id="entry-examples" class="entry-examples" aria-labelledby="entry-examples-title" hidden>
+          <h3 id="entry-examples-title" data-i18n="libExamplesAndNotes">使用例とメモ</h3>
+          <div id="entry-example-list"></div>
+          <button id="show-new-example" type="button" data-i18n="libAddExample">＋ 使用例を追加</button>
+          <div id="new-example-form" class="new-example" hidden>
+            <h4 data-i18n="libNewExample">新しい使用例</h4>
+            <div class="new-example-fields">
+              <label><span data-i18n="libExampleSentenceLabel">英文・文脈</span><textarea id="new-example-text" rows="3" maxlength="1600" placeholder="例：The rugged terrain stretched ahead." data-i18n-placeholder="libExampleSentencePlaceholder"></textarea></label>
+              <label><span data-i18n="libNoteOptional">メモ（任意）</span><textarea id="new-example-note" rows="2" maxlength="1000" placeholder="この文脈での意味や使い方" data-i18n-placeholder="libNewExampleNotePlaceholder"></textarea></label>
+              <label><span data-i18n="libSourceUrlOptional">出典URL（任意）</span><input id="new-example-url" type="url" placeholder="https://example.com/"></label>
+              <label><span data-i18n="libPageTitleOptional">ページタイトル（任意）</span><input id="new-example-title" maxlength="500" placeholder="例：Reading Journal" data-i18n-placeholder="libPageTitlePlaceholder"></label>
+            </div>
+            <div class="new-example-actions"><button id="add-new-example" type="button" data-i18n="libAddExampleButton">追加する</button><button id="cancel-new-example" type="button" data-i18n="libCancel">キャンセル</button></div>
+            <p id="new-example-error" class="error" role="alert"></p>
+          </div>
+          <div id="new-example-list" class="new-example-list"></div>
+        </section>
+        <section class="editor-matching" aria-labelledby="editor-matching-title">
+          <h3 id="editor-matching-title" data-i18n="libMatchingRuleHeading">照合ルール</h3>
+          <label><span data-i18n="libMatchingModeLabel">照合方法</span><select id="entry-mode"><option value="exact" data-i18n="libModeExact">完全一致</option><option value="inflect" data-i18n="libModeInflect">活用形も照合</option><option value="pattern" selected data-i18n="libModePattern">フレーズ変形も照合</option></select></label>
+          <label id="pattern-field"><span data-i18n="libMatchPatternLabel">照合パターン</span><input id="entry-pattern" maxlength="200" placeholder="例：make * decision" data-i18n-placeholder="libMatchPatternPlaceholder"><span class="help" data-i18n="libMatchPatternHelp">* は0〜指定語数の挿入を許します。句読点や節の境界は越えません。</span></label>
+          <label id="gap-field"><span data-i18n="libMaxWordsLabel">* 1か所で許す最大語数</span><input id="entry-gap" type="number" min="1" max="12" value="6"></label>
+          <div class="try-box"><label><span data-i18n="libTryMatchingLabel">照合を試す</span><textarea id="try-text" rows="3" placeholder="例：She made a very difficult decision." data-i18n-placeholder="libTryPlaceholder"></textarea></label><div id="try-result" class="try-result" aria-live="polite"></div></div>
+        </section>
+        <p class="help" data-i18n="libMatchingHelp">照合は端末内の辞書・ルールで行います。意味や文法を判断しないので、誤検出には照合方法や照合パターンの調整で対応してください。</p>
+        <p id="edit-error" class="error" role="alert"></p>
+      </div>
+      <div class="dialog-actions"><button type="button" id="cancel-editor" data-i18n="libCancel">キャンセル</button><button type="submit" class="primary" data-i18n="libSaveButton">保存する</button></div>
+    </form>
+  </dialog>
+  <dialog id="similar-dialog" aria-labelledby="similar-title"><div class="dialog-header"><h2 id="similar-title" data-i18n="libReviewSimilar">類似登録を整理</h2><button id="close-similar" type="button" class="icon" aria-label="閉じる" data-i18n-aria-label="libClose">×</button></div><p class="help" data-i18n="libSimilarHelp">候補ごとに代表を選び、統合後の内容を確認してください。意味の違いは自動で判断しません。代表の表記・照合ルールを使用し、タグ・メモ・使用例をまとめます。同じ使用例のメモは両方を残します（1,000文字まで）。使用例は最新100件までです。変更直後なら「削除を取り消す」で統合前に戻せます。</p><div id="similar-groups"></div><p id="similar-error" class="error" role="alert"></p></dialog>
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form id="settings-form"><div class="dialog-header"><h2 id="settings-title" data-i18n="libSettingsHeading">読書の設定</h2><button type="button" class="icon" id="close-settings" aria-label="閉じる" data-i18n-aria-label="libClose">×</button></div>
+      <div class="settings-scroll">
+      <label class="check"><input id="setting-enabled" type="checkbox"><span data-i18n="libSettingEnabled">ハイライト・登録を有効にする</span></label>
+      <label class="check"><input id="setting-selection" type="checkbox"><span data-i18n="libSettingSelectionButton">選択した英語の横に登録ボタンを表示</span></label>
+      <label><span data-i18n="libDefaultMatchingMode">デフォルトの照合方法</span><select id="setting-match-mode"><option value="exact" data-i18n="libModeExact">完全一致</option><option value="inflect" data-i18n="libModeInflect">活用形も照合</option><option value="pattern" data-i18n="libModePattern">フレーズ変形も照合</option></select></label>
+      <fieldset class="settings-auto-wildcard" id="auto-wildcard-settings">
+        <legend data-i18n="libAutoWildcardLegend">登録時の自動可変</legend>
+        <p class="help" data-i18n-html="libAutoWildcardHelp"><strong>自動可変とは：</strong>新規登録時に、選択フレーズの目的語など可変にする部分を「<strong>＊</strong>」に置き換える／追加します。登録フレーズはその位置に別の語が入ってもハイライトします。既存カードは変更しません。<br>品詞は同梱辞書で判定します。複数の候補語が続く形（<code>look forward to</code>など）は自動可変しません。</p>
+        <label class="settings-auto-gap"><span data-i18n="libAutoWildcardGapLabel">1つの「＊」が間に受け入れる語数</span><input id="setting-auto-gap" type="number" min="1" max="12" value="2"></label>
+        <p class="help" data-i18n-html="libAutoWildcardGapHelp">「＊」の位置に入る語数です。2なら <code>take * to</code> は <code>take [the city] to</code> の「the city」まで。</p>
+        <label class="check"><input id="setting-auto-object" type="checkbox"><span data-i18n="libAutoWildcardObject">目的語を自動で可変にする</span></label>
+        <p class="help" data-i18n-html="libAutoWildcardObjectHelp">目的語があるフレーズで、その目的語を「<strong>＊</strong>」にします。</p>
+        <p class="settings-example" data-i18n-html="libAutoWildcardExample1">ハイライトできる例: <code>provide her with</code> を登録 → <code>provide * with</code><span class="settings-example-detail"><mark>provide</mark> the team <mark>with</mark>（「the team」が可変部分）</span></p>
+        <p class="settings-example" data-i18n-html="libAutoWildcardCounterExample1">意味が異なるのにハイライトされる例: <code>provide her with</code> → <mark>provide</mark> a reason <mark>with</mark> no evidence</p>
+        <label class="check"><input id="setting-auto-phrasal" type="checkbox"><span data-i18n="libAutoWildcardPhrasal">目的語のない動詞句を自動で分離する</span></label>
+        <p class="help" data-i18n-html="libAutoWildcardPhrasalHelp">目的語がないフレーズで、動詞の後ろに目的語が入る位置を「<strong>＊</strong>」にします。</p>
+        <p class="settings-example" data-i18n-html="libAutoWildcardExample2">ハイライトできる例: <code>turn off</code> を登録 → <code>turn * off</code><span class="settings-example-detail"><mark>turn</mark> the light <mark>off</mark></span></p>
+        <p class="settings-example" data-i18n-html="libAutoWildcardCounterExample2">意味が異なるのにハイライトされる例: <code>put on</code> → <mark>put</mark> the book <mark>on</mark> the table</p>
+      </fieldset>
+      <fieldset class="theme-fieldset">
+        <legend data-i18n="libTheme">テーマ</legend>
+        <div class="theme-options" id="theme-options"></div>
+
+      </fieldset>
+      <fieldset class="theme-fieldset highlight-fieldset">
+        <legend data-i18n="libHighlightColorLegend">ハイライトの色</legend>
+      <div class="appearance-grid"><label><span data-i18n="libHighlightStyleLabel">ハイライトの種類</span><select id="setting-style"><option value="background" data-i18n="libStyleBackground">背景色</option><option value="solid" data-i18n="libStyleSolid">下線：実線</option><option value="dotted" data-i18n="libStyleDotted">下線：点線</option><option value="dashed" data-i18n="libStyleDashed">下線：破線</option><option value="wavy" data-i18n="libStyleWavy">下線：波線</option><option value="text" data-i18n="libStyleText">文字色</option></select></label><label><span data-i18n="libBackgroundColorLabel">背景・下線の色</span><input id="setting-color" type="color" value="#ffe59a"></label></div>
+      <div class="appearance-grid"><label class="check"><input id="setting-custom-text" type="checkbox"><span data-i18n="libSetTextColor">文字色も指定する</span></label><label><span data-i18n="libTextColorLabel">文字の色</span><input id="setting-text-color" type="color" value="#245b49"></label></div>
+      </fieldset>
+        <fieldset class="theme-fieldset card-display-fieldset">
+          <legend data-i18n="libCardDisplayLegend">登録語カードに表示する情報</legend>
+          <p class="help" data-i18n="libCardDisplayHelp">チェックを外すと、ノートの登録語カード・お気に入りの文・閲覧用HTMLでその情報を隠します。登録データ自体は変更しません。</p>
+          <div class="card-display-grid">
+            <label class="check"><input id="setting-card-base" type="checkbox" checked><span data-i18n="libCardBase">原形</span></label>
+            <label class="check"><input id="setting-card-pos" type="checkbox" checked><span data-i18n="libCardPos">品詞</span></label>
+            <label class="check"><input id="setting-card-generality" type="checkbox" checked><span data-i18n="libCardGenerality">一般度</span></label>
+            <label class="check"><input id="setting-card-inflections" type="checkbox" checked><span data-i18n="libCardInflections">活用形・綴り</span></label>
+            <label class="check"><input id="setting-card-tags" type="checkbox" checked><span data-i18n="libCardTags">タグ</span></label>
+          </div>
+        </fieldset>
+        <p class="help theme-preview-caption" data-i18n="libPreviewCaption">プレビュー（登録語カードとハイライト）</p>
+        <div class="theme-preview" id="theme-preview" aria-hidden="true"></div>
+        <template id="theme-preview-template">
+          <article class="entry word-entry theme-preview-entry">
+            <div class="entry-top">
+              <div class="entry-heading">
+                <div class="entry-identity">
+                  <div class="entry-word"><h3>lumbering</h3><span class="entry-base">lumber</span></div>
+                </div>
+                <div class="tag-list"><span class="tag-chip" data-i18n="libPreviewTag">読書</span><span class="tag-add" data-i18n="tagAdd">＋ タグ</span></div>
+                <div class="entry-classification"><span class="dictionary-pos" data-i18n="libPreviewPos">名詞・動詞</span><span class="generality-label" role="img" aria-label="一般度の目安" data-i18n-aria-label="libPreviewGeneralityAria"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><rect class="generality-bar is-on" x="1" y="10" width="3" height="4" rx=".8"></rect><rect class="generality-bar is-on" x="6" y="6" width="3" height="8" rx=".8"></rect><rect class="generality-bar" x="11" y="2" width="3" height="12" rx=".8"></rect></svg></span></div>
+                <span class="preview-word-details">▶ <span data-i18n="cardInflections">活用形・綴り</span></span>
+              </div>
+              <div class="entry-actions">
+                <span class="entry-action" title="編集" data-i18n-title="cardEdit"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4 16 12-12 4 4-12 12-5 1zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+                <span class="entry-action" title="学習済みにする" data-i18n-title="cardMarkLearned"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4 12 5 5L20 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+                <span class="entry-action danger" title="削除" data-i18n-title="cardRemove"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+              </div>
+            </div>
+            <blockquote class="quote">A <mark>lumbering</mark> truck climbed the steep road.</blockquote>
+            <div class="source"><a class="source-link" href="https://example.com/" tabindex="-1">Example | Reading</a><div class="source-actions"><span class="source-dates"><time datetime="2026-10-29">2026/10/29</time></span><span class="favorite-example" data-i18n="cardFavoriteSave">文をお気に入りに保存</span></div></div>
+          </article>
+        </template>
+        <style id="theme-preview-highlight"></style>
+      <label><span data-i18n="libDisabledSitesLabel">無効にするサイト（1行に1つ）</span><textarea id="setting-hosts" rows="5" placeholder="example.com&#10;localhost:8000"></textarea><span class="help" data-i18n="libDisabledSitesHelp">ホスト名を完全一致で指定します。wwwなどのサブドメインは別のサイトとして扱います。</span></label>
+      <p class="help" data-i18n="libStorageHelp">データはこのChromeプロファイル内だけに保存されます。拡張を削除すると消えるため、定期的にバックアップしてください。コードブロック・入力欄・PDF・ブラウザ内部ページは対象外です。</p>
+      <p class="help"><a href="licenses.html" data-i18n="libDataLicenses" target="_blank" rel="noopener">使用データとライセンス</a></p>
+      <section class="settings-data" aria-labelledby="settings-data-title"><h3 id="settings-data-title" data-i18n="libOrganizeData">データ整理</h3><p class="help" data-i18n="libOrganizeDataHelp">登録した英語の重複候補を確認し、メモ・タグ・使用例をまとめます。</p><button id="similar" type="button" data-i18n="libReviewSimilar">類似登録を整理</button></section>
+      </div>
+      <p id="settings-error" class="error" role="alert"></p>
+      <div class="dialog-actions"><button type="submit" class="primary" data-i18n="libSaveSettingsButton">設定を保存</button></div>
+    </form>
+  </dialog>
+  <dialog id="favorite-editor" aria-labelledby="favorite-title"><form id="favorite-form"><div class="dialog-header"><h2 id="favorite-title" data-i18n="libFavoriteTitle">お気に入りの文</h2><button type="button" id="close-favorite" class="icon" aria-label="閉じる" data-i18n-aria-label="libClose">×</button></div><label><span data-i18n="libFavoriteSentenceLabel">文</span><textarea id="favorite-text" required maxlength="4000" rows="5"></textarea></label><label><span data-i18n="libTagsOptional">タグ（任意）</span><input id="favorite-tags" maxlength="1600" placeholder="例：好きな表現, 仕事" data-i18n-placeholder="libFavoriteTagsPlaceholder"><span class="help" data-i18n="libTagsHelp">カンマ（, または 、）で区切って複数指定できます。1つ50文字以内・30個まで。</span></label><label><span data-i18n="libMeaningNoteLabel">意味・メモ</span><textarea id="favorite-note" maxlength="2000" rows="3"></textarea></label><label><span data-i18n="libSourceUrlOptional">出典URL（任意）</span><input id="favorite-url" type="url"></label><p id="favorite-error" class="error" role="alert"></p><div class="dialog-actions"><button type="submit" class="primary" data-i18n="libSaveButton">保存する</button></div></form></dialog>
+  <script src="web-messages.js"></script><script src="web-shim.js"></script><script src="lexicon-data.js"></script><script src="lexicon-details-data.js"></script><script src="lexicon.js"></script><script src="morphology-rules.js"></script><script src="morphology.js"></script><script src="core.js"></script><script src="notebook.js"></script><script src="notebook-export.js"></script><script src="i18n.js"></script><script src="background.js"></script><script type="module" src="library-main.js"></script>
+</body></html>
