@@ -1,4 +1,4 @@
-const CACHE_NAME = "enhighlighter-web-550647cbdc17";
+const CACHE_NAME = "enhighlighter-web-ae84e4ce34eb";
 const ASSETS = [
   "./",
   "THIRD_PARTY_LICENSES.txt",
